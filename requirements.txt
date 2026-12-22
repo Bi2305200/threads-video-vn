@@ -1,0 +1,9 @@
+# Python 3.12. FFmpeg and ffprobe must be on PATH.
+numpy>=1.26,<3
+opencv-python>=4.10,<6
+Pillow>=10,<14
+soundfile>=0.12,<1
+playwright>=1.50,<2
+requests>=2.32,<3
+vieneu==3.9.0
+tokenizers==0.22.2

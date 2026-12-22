@@ -1,0 +1,4 @@
+interface:
+  display_name: "Threads thành video"
+  short_description: "Dựng clip tiếng Việt từ bài và bình luận thật trên Threads"
+  default_prompt: "Dùng $threads-video-vn tìm một thảo luận tiếng Việt nổi bật tuần này, đọc các phản hồi gốc và dựng một clip 9:16 kèm liên kết nguồn."
