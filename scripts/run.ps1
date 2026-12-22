@@ -27,7 +27,7 @@ try {
     $code = $LASTEXITCODE
 } finally {
     foreach ($key in $changed) {
-        [Environment]::SetEnvironmentVariable($key, $null, "Process")
+        Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue
     }
 }
 exit $code
