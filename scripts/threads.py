@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import cards
+import cover
 import media
 import video
 from common import save
@@ -49,6 +50,11 @@ def parse():
         c.add_argument("--days", type=bounded, default=7)
     make.add_argument("--url")
     make.add_argument(
+        "--discussion",
+        action="store_true",
+        help="Chỉ đọc phần chữ độc lập của bài có video sau khi đã xem nguồn",
+    )
+    make.add_argument(
         "--reply",
         action="append",
         default=[],
@@ -64,6 +70,12 @@ def parse():
     )
     make.add_argument("--tone", choices=["warm", "fun"], required=True)
     make.add_argument("--meme", action="append", default=[], help="ID_nguồn:tên-meme")
+    make.add_argument(
+        "--rate",
+        type=float,
+        default=1.1,
+        help="Tốc độ giọng từ 0.9 đến 1.3, mặc định 1.1",
+    )
     make.add_argument("--output", type=Path)
     make.add_argument("--replace", action="store_true")
     return cli.parse_args()
@@ -89,7 +101,7 @@ def choose_rows(reader, a):
     for url in urls:
         try:
             data = reader.thread(url)
-            picked = story.select(data, a.reply, a.count)
+            picked = story.select(data, a.reply, a.count, a.discussion)
             if a.url:
                 story.check_review(a.work / (data["post"]["id"] + ".json"), picked)
             item = next(
@@ -128,6 +140,11 @@ def verify_report(path):
     )
     if checksum(path) != report["sha256"]:
         raise SourceError("MP4 và tệp nguồn khác phiên bản.")
+    if report.get("cover_sha256"):
+        if checksum(path.with_suffix(".cover.jpg")) != report["cover_sha256"]:
+            raise SourceError("Ảnh bìa khác phiên bản.")
+        if checksum(path.with_suffix(".txt")) != report["caption_sha256"]:
+            raise SourceError("Phần mô tả khác phiên bản.")
     rows = report["rows"]
     if report["source"] != rows[0]["url"] or len(rows) < 2:
         raise SourceError("Thiếu nguồn.")
@@ -161,6 +178,8 @@ def main():
     if a.cmd == "next":
         print(media.choose(media.log(a.work), ""))
         return
+    if a.cmd == "make" and not 0.9 <= a.rate <= 1.3:
+        raise SourceError("Tốc độ giọng từ 0,9 đến 1,3.")
     with Reader() as reader:
         if a.cmd == "top":
             result = reader.discover(a.query, a.days)
@@ -185,7 +204,9 @@ def main():
         if dest.suffix.lower() != ".mp4":
             raise ValueError("Tên đầu ra phải có đuôi .mp4")
         side = dest.with_suffix(".sources.json")
-        if not a.replace and (dest.exists() or side.exists()):
+        poster = dest.with_suffix(".cover.jpg")
+        caption = dest.with_suffix(".txt")
+        if not a.replace and any(f.exists() for f in (dest, side, poster, caption)):
             raise FileExistsError("Tệp đã tồn tại. Đổi --output hoặc dùng --replace.")
         reader.portraits(job / "avatars", rows)
     scene = media.choose(media.log(a.work), clip)
@@ -193,19 +214,34 @@ def main():
     actors = dict(p.split("=", 1) for p in a.voice)
     pages = story.plan(rows, a.tone, actors)
     memes = media.reactions(a.meme, a.tone, pages, lib)
+    print("TVV:cards", flush=True)
     measurements = cards.paint(job, pages, rows)
+    print("TVV:voice", flush=True)
     tl = story.audio(
-        job, pages, a.tone, os.environ.get("TVV_VOICE_PYTHON", sys.executable), memes
+        job,
+        pages,
+        a.tone,
+        os.environ.get("TVV_VOICE_PYTHON", sys.executable),
+        memes,
+        a.rate,
     )
-    bg, fps, speed, hits = media.background(lib, scene, job, tl["total"])
-    video.sound(job, tl, scene, speed, hits)
+    print("TVV:scene", flush=True)
+    bg, fps, _, _ = media.background(lib, scene, job, tl["total"])
+    print("TVV:cover", flush=True)
+    excerpt = cover.create(job, bg, rows[0], scene)
     movie = video.Video(job, scene, tl, measurements, memes, bg, rows[0]["url"], fps)
     target = job / "validated.mp4"
     movie.export(target)
     for row in rows:
         if row["text"] != "".join(q["text"] for q in pages if q["source"] == row["id"]):
             raise SourceError("Văn bản xuất không khớp bản gốc.")
+    print("TVV:verify", flush=True)
     report = dict(
+        voice_rate=a.rate,
+        layout="center",
+        cover_excerpt=excerpt,
+        cover_sha256=checksum(job / "cover.jpg"),
+        caption_sha256=checksum(job / "caption.txt"),
         sha256=checksum(target),
         checked=data["checked"],
         source=rows[0]["url"],
@@ -221,6 +257,8 @@ def main():
     dest.parent.mkdir(parents=True, exist_ok=True)
     if target != dest:
         shutil.copyfile(target, dest)
+    shutil.copyfile(job / "cover.jpg", poster)
+    shutil.copyfile(job / "caption.txt", caption)
     save(side, report)
     verify_report(dest)
     media.done(a.work, clip, scene)

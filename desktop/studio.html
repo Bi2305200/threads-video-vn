@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"
+    />
+    <title>Lướt Studio</title>
+    <style>
+      :root {
+        --ink: #1c1c1a;
+        --mut: #686963;
+        --line: #e4e4dd;
+        --bg: #f7f7f3;
+        --gold: #ffca4b;
+        --orange: #dc5716;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          14px/1.46 "Segoe UI",
+          sans-serif;
+        overflow: hidden;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button,
+      a {
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      button {
+        background: transparent;
+        border: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-weight: 600;
+      }
+      button:disabled,
+      select:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:hover:not(:disabled) {
+        background: #efefe9;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #efa823;
+        outline-offset: 1px;
+      }
+      svg {
+        display: inline-block;
+        vertical-align: middle;
+        flex: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 29px;
+        letter-spacing: -1.15px;
+        font-weight: 740;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.55px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      button.primary,
+      .primary {
+        background: var(--gold);
+        color: #181811;
+        font-weight: 750;
+      }
+      button.primary:hover:not(:disabled) {
+        background: #ffbc23;
+      }
+      button.dark,
+      .active.dark {
+        background: var(--ink);
+        color: white;
+      }
+      button.dark:hover:not(:disabled) {
+        background: #383935;
+      }
+      .outline,
+      select {
+        border: 1px solid #deded7;
+        background: white;
+      }
+      select {
+        border-radius: 9px;
+        padding: 9px 10px;
+        font-weight: 500;
+        min-width: 0;
+      }
+      header {
+        height: 73px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 3.2%;
+        display: flex;
+        align-items: center;
+        gap: 46px;
+      }
+      .logo {
+        font-size: 22px;
+        letter-spacing: -0.85px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 760;
+        white-space: nowrap;
+      }
+      .logo > span > span {
+        font-weight: 500;
+        color: var(--mut);
+      }
+      nav {
+        display: flex;
+        align-items: stretch;
+        align-self: stretch;
+        gap: 23px;
+      }
+      nav button {
+        position: relative;
+        border-radius: 0;
+        color: var(--mut);
+        padding: 0 4px;
+      }
+      nav .on {
+        color: var(--ink);
+        font-weight: 700;
+      }
+      nav .on:after {
+        content: "";
+        height: 3px;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--gold);
+        border-radius: 8px;
+      }
+      nav button:hover:not(:disabled) {
+        background: #fff;
+        color: black;
+      }
+      .gap {
+        flex: 1;
+      }
+      .row,
+      .flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .muted,
+      .meta,
+      small {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      small {
+        font-size: 12px;
+      }
+      .path {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      main {
+        height: calc(100vh - 73px);
+        display: grid;
+        grid-template-columns: minmax(0, 1.42fr) minmax(382px, 1fr);
+        gap: 2.1vw;
+        max-width: 1570px;
+        margin: auto;
+        padding: 26px 3.2% 23px;
+      }
+      #left,
+      aside {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #left {
+        gap: 16px;
+      }
+      #left > div {
+        flex-shrink: 0;
+      }
+      #left > #feed {
+        flex: 1;
+        min-height: 0;
+        padding-right: 5px;
+        margin-right: -6px;
+      }
+      #filters {
+        display: flex;
+        gap: 9px;
+      }
+      #range {
+        max-width: 139px;
+      }
+      .find {
+        background: white;
+        border: 1px solid #ddded6;
+        display: flex;
+        align-items: center;
+        padding: 3px 4px 3px 14px;
+        border-radius: 12px;
+        gap: 9px;
+        flex: 1;
+        color: #72736f;
+        min-width: 0;
+      }
+      .find:focus-within {
+        border-color: #d9a431;
+        box-shadow: 0 0 0 3px #fff2ce;
+      }
+      .find input {
+        border: 0;
+        min-width: 0;
+        flex: 1;
+        outline: none;
+        color: var(--ink);
+        background: transparent;
+      }
+      .find button {
+        padding: 8px;
+        border-radius: 8px;
+      }
+      #topics {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #topics button {
+        border-radius: 30px;
+        padding: 6px 13px;
+        border: 1px solid #deded6;
+        background: #fff;
+        font-size: 13px;
+        color: #53544e;
+      }
+      #topics button:hover {
+        background: #f2f1ea;
+      }
+      #topics button.chosen {
+        color: white;
+        background: #242523;
+        border-color: #242523;
+      }
+      .scroller {
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #d6d7d0 transparent;
+      }
+      .post {
+        border-radius: 16px;
+        border: 1px solid #e3e3dc;
+        background: white;
+        margin-bottom: 12px;
+        padding: 17px 20px 15px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+        position: relative;
+        cursor: pointer;
+      }
+      .post:hover {
+        border-color: #adada7;
+        box-shadow: 0 3px 10px #1c1c1806;
+      }
+      .post.selected {
+        border-color: #d6990a;
+        box-shadow: inset 0 0 0 1px #f2bf48;
+        background: #fffdf5;
+      }
+      .post:last-child {
+        margin-bottom: 0;
+      }
+      .badge {
+        font-weight: 650;
+        font-size: 12px;
+        padding: 4px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #59534c;
+        background: #eeede8;
+        border-radius: 7px;
+        line-height: 18px;
+      }
+      .badge.green {
+        color: #196247;
+        background: #e3f4e8;
+      }
+      .badge.blue {
+        color: #365b98;
+        background: #e9f1ff;
+      }
+      .badge.pink {
+        color: #a83e58;
+        background: #fde7ee;
+      }
+      .badge.gold {
+        color: #855513;
+        background: #fff1cc;
+      }
+      .badge.purple {
+        color: #654595;
+        background: #f0eaff;
+      }
+      .post p,
+      .sourceText,
+      .reply span {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .post p {
+        font-size: 16px;
+        line-height: 1.48;
+        letter-spacing: -0.1px;
+        font-weight: 530;
+        margin: 11px 0 10px;
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+      }
+      .handle {
+        font-weight: 600;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        max-width: 210px;
+      }
+      .stats {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: #666862;
+        font-size: 13px;
+      }
+      .stats span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .plain {
+        padding: 5px 7px;
+        font-size: 13px;
+        color: #51534d;
+      }
+      .selected .plain {
+        color: #956008;
+      }
+      aside {
+        background: white;
+        border: 1px solid #e1e1da;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 3px 13px #24281f05;
+      }
+      .asideHead {
+        padding: 17px 22px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      #content {
+        flex: 1;
+        min-height: 0;
+        padding: 19px 22px;
+      }
+      .aspect {
+        font-size: 12px;
+        color: #5e615b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #bottom {
+        padding: 15px 22px 17px;
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+      .cta {
+        font-size: 16px;
+        padding: 13px;
+        width: 100%;
+        border-radius: 13px;
+      }
+      #bottom small {
+        display: block;
+        text-align: center;
+        margin-top: 8px;
+      }
+      .empty {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100%;
+        gap: 12px;
+        max-width: 375px;
+        margin: auto;
+        padding: 18px 4px;
+      }
+      .empty p,
+      .empty small {
+        max-width: 304px;
+      }
+      .phones {
+        height: clamp(196px, 28vh, 310px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      .phone {
+        height: 94%;
+        aspect-ratio: 9/16;
+        background: #161716;
+        box-shadow: 0 10px 22px #281e0f24;
+        border-radius: 20px;
+        border: 4px solid white;
+        overflow: hidden;
+        position: absolute;
+        display: grid;
+        place-items: center;
+        background-size: cover;
+        background-position: center;
+      }
+      .phone.a {
+        background: linear-gradient(160deg, #b7ddf1, #328fa2);
+        background-size: cover;
+        transform: rotate(-12deg) translate(-56%, 5%);
+        height: 81%;
+      }
+      .phone.c {
+        background: linear-gradient(155deg, #ffc18e, #df603d);
+        background-size: cover;
+        transform: rotate(12deg) translate(56%, 5%);
+        height: 81%;
+      }
+      .phone.b {
+        background: linear-gradient(150deg, #383934, #111);
+        background-size: cover;
+      }
+      .play {
+        height: 48px;
+        width: 48px;
+        display: grid;
+        place-items: center;
+        color: #161616;
+        background: var(--gold);
+        border-radius: 50%;
+        box-shadow: 0 3px 9px #211b1533;
+      }
+      .sourceText {
+        margin: 10px 0 16px;
+        font-size: 15px;
+        font-weight: 540;
+      }
+      .section {
+        margin-top: 18px;
+        padding-top: 17px;
+        border-top: 1px solid var(--line);
+      }
+      .reply {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 9px;
+        cursor: pointer;
+        border-radius: 10px;
+        font-size: 13.5px;
+        margin-top: 5px;
+        line-height: 1.45;
+      }
+      .reply.sel {
+        background: #fff7df;
+      }
+      .reply:hover {
+        background: #f6f5ef;
+      }
+      .reply.child {
+        margin-left: 20px;
+        border-left: 2px solid #f0e4c7;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+      .reply b {
+        font-size: 13px;
+        display: block;
+        margin-bottom: 2px;
+      }
+      input[type="checkbox"] {
+        accent-color: #25241f;
+        margin: 3px 0 0;
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      #more {
+        margin: 9px auto 0;
+        display: flex;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .fields label {
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .fields select {
+        font-size: 14px;
+        width: 100%;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      .note {
+        padding: 11px 13px;
+        border: 1px solid #f3d07c;
+        border-radius: 10px;
+        background: #fff6dd;
+        color: #754f09;
+        margin: 10px 0;
+      }
+      #alert {
+        position: fixed;
+        z-index: 10;
+        bottom: 28px;
+        left: 50%;
+        max-width: 660px;
+        transform: translateX(-50%);
+        background: #232420;
+        color: #fff;
+        box-shadow: 0 3px 16px #1113;
+        border-radius: 13px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #alert button {
+        padding: 4px;
+        color: #ffa;
+      }
+      .meter {
+        width: 100%;
+        height: 8px;
+        background: #eee;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        background: var(--gold);
+        transition: width 0.5s;
+      }
+      .spin {
+        display: inline-block;
+        vertical-align: middle;
+        border: 2.5px solid #ddd;
+        border-top-color: #e6a514;
+        border-radius: 50%;
+        width: 21px;
+        height: 21px;
+        animation: turn 0.7s infinite linear;
+      }
+      @keyframes turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #329a65;
+        display: inline-block;
+        margin-right: 7px;
+      }
+      .history {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .history img {
+        width: 77px;
+        border-radius: 9px;
+      }
+      .final {
+        width: clamp(138px, 24vh, 248px);
+        border-radius: 14px;
+        box-shadow: 0 4px 15px #0002;
+      }
+      #setup {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        z-index: 11;
+      }
+      #setup > div {
+        max-width: 490px;
+        text-align: center;
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1150px), (max-height: 745px) {
+        header {
+          height: 60px;
+          padding: 0 2.4%;
+          gap: 28px;
+        }
+        main {
+          padding: 16px 2.4%;
+          height: calc(100vh - 60px);
+          gap: 18px;
+        }
+        h1 {
+          font-size: 24px;
+        }
+        .post {
+          padding: 14px 16px;
+        }
+        #left {
+          gap: 12px;
+        }
+        #content,
+        .asideHead,
+        #bottom {
+          padding: 13px 16px;
+        }
+        #topics button {
+          padding: 5px 10px;
+        }
+        .post p {
+          font-size: 15px;
+        }
+        #topics {
+          gap: 5px;
+        }
+        .logo {
+          font-size: 20px;
+        }
+        .handle {
+          max-width: 160px;
+        }
+      }
+      @media (max-width: 900px) {
+        .label {
+          display: none;
+        }
+        main {
+          grid-template-columns: minmax(0, 1fr) minmax(310px, 0.87fr);
+        }
+        header {
+          gap: 15px;
+        }
+        .post .handle {
+          max-width: 110px;
+        }
+        .phone.a,
+        .phone.c {
+          display: none;
+        }
+        .stats {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body data-state="boot">
+    <header>
+      <div class="logo">
+        <svg width="37" height="37" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="12" fill="#1b1d20" />
+          <rect x="7" y="9" width="26" height="20" rx="6" fill="#ffca4b" />
+          <path d="M11 27V34L22 26" fill="#ffca4b" />
+          <path d="M17 14V24L25 19Z" /></svg
+        ><span>Lướt <span>Studio</span></span>
+      </div>
+      <nav>
+        <button class="on" id="discover">Khám phá</button><button id="history">Video đã tạo</button>
+      </nav>
+      <span class="gap"></span>
+      <div class="flex">
+        <button class="outline" id="folder">Thư mục xuất</button
+        ><button class="outline" id="choose" title="Đổi thư mục xuất" aria-label="Đổi thư mục xuất">
+          •••
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="left">
+        <div class="row">
+          <div>
+            <h1 id="title">Đang được bàn luận</h1>
+            <div class="meta" id="info"></div>
+          </div>
+          <button class="outline" id="refresh">Làm mới</button>
+        </div>
+        <div id="filters">
+          <form class="find" id="finder">
+            <input
+              id="query"
+              placeholder="Tìm chủ đề hoặc dán liên kết Threads"
+              aria-label="Từ khóa hoặc liên kết Threads"
+              maxlength="1000"
+              autocomplete="off"
+            /><button
+              class="dark"
+              id="go"
+              title="Tìm trên Threads"
+              aria-label="Tìm trên Threads"
+            ></button>
+          </form>
+          <select id="range" aria-label="Thời gian">
+            <option value="1">24 giờ qua</option>
+            <option value="3">3 ngày qua</option>
+            <option value="7" selected>7 ngày qua</option>
+            <option value="14">14 ngày qua</option>
+            <option value="30">30 ngày qua</option>
+          </select>
+        </div>
+        <div id="topics"></div>
+        <div id="feed" class="scroller"></div>
+      </section>
+      <aside>
+        <div class="row asideHead">
+          <h2 id="builder">Dựng video</h2>
+          <span class="aspect" id="aspect"></span>
+        </div>
+        <div id="content" class="scroller"></div>
+        <div id="bottom">
+          <button class="primary cta" id="create" disabled>Tạo video và ảnh bìa</button
+          ><small id="meta">Giọng Việt 1,1× · Thẻ ở giữa · Chữ vàng</small>
+        </div>
+      </aside>
+    </main>
+    <div id="alert" hidden><span id="notice"></span><button id="dismiss">Đóng</button></div>
+    <div id="setup">
+      <div>
+        <span class="spin" id="spinner"></span>
+        <h2>Lướt Studio</h2>
+        <p id="startup">Đang mở thư viện…</p>
+      </div>
+    </div>
+    <script>
+      "use strict"
+      const $ = (id) => document.getElementById(id),
+        fill = (id, txt) => ($(id).innerHTML = txt)
+      const esc = (v) =>
+        String(v ?? "").replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        )
+      const paths = {
+        folder: "M3 7V4h6l2 2h10v13H3V7h18",
+        arrow: "M5 12h14m-6-6 6 6-6 6",
+        film: "M3 4h18v16H3z M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4",
+        refresh: "M20 10a8 8 0 1 0-.2 5M20 4v6h-6",
+        discover: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M15.7 8.3 14 14l-5.7 1.7L10 10z",
+        glass: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6",
+        heart: "M12 21S2 15 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z",
+        chat: "M20 16l1 5-5-1a9 9 0 1 1 4-4z",
+        repost: "M2 11V9a4 4 0 0 1 4-4h12l-3-3m3 3-3 3M22 13v2a4 4 0 0 1-4 4H6l3 3m-3-3 3-3",
+        phone: "M6 2h12v20H6zm5 17h2",
+        ext: "M10 6H4v14h14v-6m-6-10h8v8m0-8L10 14",
+        check: "M4 12l5 5L20 6",
+        close: "M6 6l12 12M18 6 6 18",
+        copy: "M8 8h12v13H8zM4 15V3h12",
+        play: "M7 4v16l13-8z",
+      }
+      const icon = (n, w = 17) =>
+        `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${n === "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[n]}"/></svg>`
+      const simple = (msg) => window.chrome.webview.postMessage(msg),
+        send = (cmd, extra = {}) => simple({ cmd, ...extra })
+      const family = { room: "Bếp nhỏ", sky: "Parkour", eat: "Ăn uống" }
+      const picks = [
+        "Tất cả",
+        "Có video",
+        "Tình cảm",
+        "Đời sống",
+        "Học tập",
+        "Công việc",
+        "Giải trí",
+      ]
+      const fmt = (t) =>
+        new Date(t).toLocaleString("vi-VN", {
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      let list = [],
+        batch,
+        scope = 0,
+        reading = false,
+        busy = false,
+        scanning = false,
+        library = false,
+        detail,
+        current,
+        extra = false,
+        work = {},
+        timeline = [],
+        timer
+      function notify(text) {
+        $("notice").textContent = text
+        $("alert").hidden = false
+        clearTimeout(timer)
+        timer = setTimeout(() => ($("alert").hidden = true), 9500)
+      }
+      function error(text) {
+        $("startup").textContent = text
+        $("setup").hidden = false
+        $("spinner").hidden = true
+        document.body.dataset.state = "error"
+      }
+      function category(r) {
+        const s = r.text.toLowerCase()
+        if (/học sinh|đi học|sinh viên|thi cử|giảng viên|đại học/.test(s)) return 4
+        if (/công (ty|việc)|tuyển|sếp|công sở|đi làm|đồng nghiệp|nghỉ việc|lương|nhân sự/.test(s))
+          return 5
+        if (/chia tay|người yêu|bạn (trai|gái)|tình (cảm|yêu)|hẹn hò|vợ|chồng|\bcrush\b/.test(s))
+          return 2
+        if (
+          /phim|diễn viên|đề cử|âm nhạc|concert|ca sĩ|fan |idol|sân khấu|hài|thần tượng|bóng đá|nhạc|game/.test(
+            s,
+          )
+        )
+          return 6
+        return 3
+      }
+      function header() {
+        $("title").textContent = library ? "Video đã tạo" : "Đang được bàn luận"
+        $("filters").hidden = $("topics").hidden = library
+        $("discover").classList.toggle("on", !library)
+        $("history").classList.toggle("on", library)
+        $("folder").title = work.output || ""
+        $("refresh").disabled = busy || reading || (library && scanning)
+        $("go").disabled = busy || reading
+        $("range").disabled = busy || reading || scanning
+        $("choose").disabled = $("history").disabled = busy || reading
+        fill("refresh", scanning ? icon("close") + " Dừng" : icon("refresh") + " Làm mới")
+      }
+      function showList(reset = false) {
+        if (library) return
+        let match = (r, i) => i === 0 || (i === 1 && r.video) || i === category(r)
+        if (!list.some((r) => match(r, scope))) scope = 0
+        fill(
+          "topics",
+          picks
+            .map((p, i) =>
+              !list.some((r) => match(r, i)) && i
+                ? ""
+                : `<button data-tab="${i}" class="${i === scope ? "chosen" : ""}">${i === 1 ? icon("film", 15) : ""}${p}</button>`,
+            )
+            .join(""),
+        )
+        let entries = list.map((r, i) => ({ r, i })).filter(({ r }) => match(r, scope))
+        if (!scanning)
+          fill(
+            "info",
+            batch
+              ? `<span class="dot"></span>${entries.length} bài từ Top công khai · ${fmt(batch.checked)}`
+              : "Bài viết công khai trên Threads",
+          )
+        fill(
+          "feed",
+          entries
+            .map(({ r, i }) => {
+              let c = category(r),
+                color = ["", "", "pink", "green", "blue", "gold", "purple"][c]
+              let focus = r.url === current
+              return `<article role="button" tabindex="0" class="post ${focus ? "selected" : ""}" data-post="${i}">
+ <div class="row"><div class="flex"><span class="badge ${color}">${picks[c]}</span>${r.video ? '<span class="badge">' + icon("film", 14) + " Video</span>" : ""}<span class="handle">@${esc(r.author)}</span></div><small>${new Date(r.time).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })}</small></div>
+ <p>${esc(r.text)}</p><div class="row"><div class="stats">${["heart", "chat", "repost"].map((k, j) => (r.counts[j] ? `<span>${icon(k, 16)}${esc(r.counts[j])}</span>` : "")).join("")}${work.past?.includes(r.id) ? "<small>Đã dựng</small>" : ""}</div><button class="plain" tabindex="-1">${focus ? "Đã chọn " + icon("check") : "Chọn bài " + icon("arrow")}</button></div></article>`
+            })
+            .join("") ||
+            `<div class="empty">${scanning ? '<span class="spin"></span><h3>Đang đọc Threads…</h3>' : '<h3>Chưa có bài phù hợp</h3><p class="muted">Thử từ khóa khác, mở rộng khoảng ngày hoặc dán link bài công khai.</p>'}</div>`,
+        )
+        if (reset) $("feed").scrollTop = 0
+      }
+      function home() {
+        if (busy || reading) return
+        library = false
+        header()
+        showList()
+        if (!detail) empty()
+      }
+      function search() {
+        if (busy || reading) return
+        let q = $("query").value.trim()
+        if (/^https?:/i.test(q)) {
+          pick(q)
+          return
+        }
+        if (scanning) {
+          notify("Bấm Dừng trước khi tìm chủ đề khác.")
+          return
+        }
+        library = false
+        scanning = true
+        scope = 0
+        header()
+        fill("info", '<span class="spin" style="width:14px;height:14px"></span> Đọc kết quả Top…')
+        send("search", { query: q, days: Number($("range").value) })
+      }
+      function phones() {
+        return `<div class="phones">${["sky", "eat", "room"].map((v, i) => `<div class="phone ${["a", "c", "b"][i]}" style="${work.frames?.[v] ? "background-image:url(" + work.frames[v] + ")" : ""}">${i === 2 ? '<div class="play">' + icon("play", 22) + "</div>" : ""}</div>`).join("")}</div>`
+      }
+      function empty() {
+        detail = null
+        current = null
+        $("bottom").hidden = false
+        $("create").disabled = true
+        $("builder").textContent = "Dựng video"
+        $("meta").textContent = "Giọng Việt 1,1× · Thẻ ở giữa · Chữ vàng"
+        fill(
+          "content",
+          `<div class="empty">${phones()}<h2>Chọn một bài để bắt đầu</h2><p class="muted">Lướt sẽ đọc bình luận gốc, chọn giọng và dựng video dọc kèm ảnh bìa.</p><span class="badge gold">Nền tiếp theo · ${family[work.next] || "Parkour"}</span></div>`,
+        )
+      }
+      function pick(url) {
+        if (busy || reading) return
+        if (scanning) send("stop")
+        reading = true
+        current = url
+        detail = null
+        header()
+        showList()
+        $("alert").hidden = true
+        $("builder").textContent = "Đọc bài gốc"
+        $("bottom").hidden = true
+        fill(
+          "content",
+          '<div class="empty"><span class="spin"></span><h3>Đang kiểm tra bình luận…</h3><p class="muted">Chỉ lấy các phản hồi hiện công khai trong cùng luồng.</p></div>',
+        )
+        send("read", { url })
+      }
+      function replies() {
+        const d = detail
+        fill(
+          "replies",
+          d.replies
+            .map((r, i) => {
+              if (!extra && !d.picks.includes(r.url)) return ""
+              return `<label class="reply ${d.picks.includes(r.url) ? "sel" : ""} ${r.group !== r.id ? "child" : ""}"><input type="checkbox" data-r="${i}" ${d.picks.includes(r.url) ? "checked" : ""}><span><b>@${esc(r.author)} ${r.counts[0] ? "<small> · " + esc(r.counts[0]) + " thích</small>" : ""}</b>${esc(r.text)}</span></label>`
+            })
+            .join(""),
+        )
+        $("more").hidden = d.replies.length === d.picks.length && !extra
+        $("more").textContent = extra ? "Thu gọn" : "Xem cả " + d.replies.length + " bình luận"
+        $("count").textContent = d.picks.length + " đã chọn"
+        canMake()
+      }
+      function canMake() {
+        $("create").disabled =
+          busy ||
+          !detail ||
+          !detail.picks.length ||
+          detail.picks.length > 15 ||
+          !!(detail.post.video && !$("confirmed")?.checked)
+      }
+      function editor(d) {
+        detail = d
+        extra = false
+        reading = false
+        current = d.post.url
+        header()
+        showList()
+        $("builder").textContent = "Dựng video"
+        $("bottom").hidden = false
+        fill(
+          "content",
+          `<div class="row"><b class="handle">@${esc(d.post.author)}</b><button class="plain" id="original">Bài gốc ${icon("ext", 15)}</button></div>
+ <div class="sourceText">${esc(d.post.text)}</div>
+ ${d.post.video ? '<label class="note flex"><input type="checkbox" id="confirmed">Tôi đã xem video gốc. Phần chữ đủ nghĩa để đọc riêng cùng các bình luận.</label>' : ""}
+ <div class="fields"><label>Cách đọc<select id="tone"><option value="warm">Chia sẻ nhẹ nhàng</option><option value="fun">Hài hước</option></select></label><label>Tốc độ giọng<select id="rate">${[0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.3].map((n) => `<option value="${n}" ${n === 1.1 ? "selected" : ""}>${String(n).replace(".", ",")}×</option>`).join("")}</select></label>
+ <label class="full" id="reaction" hidden>Phản ứng cuối clip<select id="meme"><option value="">Không chèn</option><option value="what-meme">What?</option><option value="jjj-laughing">Cười lớn</option><option value="vn-a-du-duoc-day">Á đù, được đấy</option><option value="laugh-cuoi">Cười khúc khích</option><option value="what-the-hell">What the hell</option></select></label></div>
+ <div class="section"><div class="row"><h3>Bình luận gốc</h3><span id="count" class="badge gold"></span></div>
+ <div id="replies"></div><button class="plain" id="more"></button></div>
+ <div class="section"><small>Trích đoạn trên ảnh bìa</small><h3>${esc(d.quote)}</h3></div>`,
+        )
+        $("content").scrollTop = 0
+        $("meta").textContent = "Nền " + family[d.scene] + " · Giọng tổng hợp · Chữ vàng"
+        $("tone").value = d.tone
+        $("tone").onchange = () => {
+          $("reaction").hidden = $("tone").value !== "fun"
+        }
+        $("tone").onchange()
+        if (d.tone === "fun") $("meme").value = "what-meme"
+        $("original").onclick = () => send("source", { url: d.post.url })
+        $("more").onclick = () => {
+          extra = !extra
+          replies()
+        }
+        if (d.post.video) $("confirmed").onchange = canMake
+        $("replies").onchange = (e) => {
+          const idx = Number(e.target.dataset.r),
+            r = d.replies[idx],
+            on = e.target.checked
+          extra = true
+          const chosen = new Set(d.picks)
+          d.replies.forEach((v, i) => {
+            if (v.group === r.group) {
+              if (on && i <= idx) chosen.add(v.url)
+              else if (!on && i >= idx) chosen.delete(v.url)
+            }
+          })
+          if (chosen.size <= 15)
+            d.picks = d.replies.filter((v) => chosen.has(v.url)).map((v) => v.url)
+          else notify("Mỗi clip chọn tối đa 15 phản hồi.")
+          replies()
+        }
+        replies()
+      }
+      function loading(n, t) {
+        $("bottom").hidden = true
+        $("builder").textContent = "Đang dựng video"
+        fill(
+          "content",
+          `<div class="empty">${phones()}<h3>${esc(t)}</h3><div class="meter"><div style="width:${n}%"></div></div><b>${n}%</b><small>Giữ cửa sổ mở đến khi kiểm tra xong. Lần đầu có thể cần tải giọng và tạo nền.</small></div>`,
+        )
+      }
+      function make() {
+        if (busy || reading || !detail || $("create").disabled) return
+        let msg = {
+          url: detail.post.url,
+          links: detail.picks,
+          rate: Number($("rate").value),
+          tone: $("tone").value,
+          meme: $("meme").value,
+          confirmed: !!$("confirmed")?.checked,
+        }
+        busy = true
+        header()
+        simple("busy")
+        $("alert").hidden = true
+        loading(2, "Chuẩn bị clip")
+        send("make", msg)
+      }
+      function finished(r) {
+        current = null
+        detail = null
+        busy = false
+        simple("idle")
+        header()
+        $("builder").textContent = "Video đã sẵn sàng"
+        $("bottom").hidden = true
+        $("content").scrollTop = 0
+        fill(
+          "content",
+          `<div class="empty"><img class="final" alt="Ảnh bìa" src="${r.image}"><h3>${esc(r.quote)}</h3><small>${r.n} bình luận · Nền ${family[r.scene]} · 1080 × 1920</small>
+ <div class="flex"><button class="primary" id="watch">${icon("play")} Xem clip</button><button class="outline" id="poster">Mở ảnh bìa</button></div><div class="flex"><button class="plain" id="caption">${icon("copy")} Chép mô tả</button><button class="plain" id="folder2">${icon("folder")} Mở thư mục</button></div><small class="path">${esc(work.output)}</small><small>Ảnh bìa nằm ở khung đầu của clip. Clip sử dụng giọng đọc tổng hợp.</small></div>`,
+        )
+        $("watch").onclick = () => send("open", { name: r.name, kind: "mp4" })
+        $("poster").onclick = () => send("open", { name: r.name, kind: "cover" })
+        $("folder2").onclick = () => send("open")
+        $("caption").onclick = () => {
+          let f = document.createElement("textarea")
+          document.body.appendChild(f)
+          f.value = r.caption
+          f.select()
+          let ok = document.execCommand("copy")
+          f.remove()
+          if (ok) notify("Đã chép mô tả và liên kết bài gốc.")
+          else send("open", { name: r.name, kind: "txt" })
+        }
+        if (!library) showList()
+      }
+      function showHistory(items) {
+        if (!library) return
+        timeline = items
+        $("info").textContent = items.length + " clip gần đây trong thư mục xuất"
+        fill(
+          "feed",
+          items
+            .map(
+              (r, i) =>
+                `<article class="post history" role="button" tabindex="0" data-item="${i}"><img alt="" src="${r.image}"><div><h3>${esc(r.quote)}</h3><small>${esc(r.name)} · ${r.n} bình luận</small></div><div class="gap"></div>${icon("arrow")}</article>`,
+            )
+            .join("") ||
+            '<div class="empty"><h3>Chưa có clip trong thư mục này</h3><p class="muted">Chọn một bài trong phần Khám phá để tạo video đầu tiên.</p></div>',
+        )
+      }
+      function receive(m) {
+        switch (m.type) {
+          case "fatal":
+            error(m.message)
+            break
+          case "exit":
+            if (document.body.dataset.state !== "error")
+              error(
+                "Chương trình dựng đã dừng. Mở lại ứng dụng hoặc kiểm tra startup.log trong thư mục LuotStudio.",
+              )
+            break
+          case "setup":
+            $("startup").textContent = m.message
+            break
+          case "ready":
+            send("init")
+            break
+          case "initialized":
+            work = m
+            batch = m.batch
+            if (batch) $("range").value = String(batch.days)
+            list = batch?.top || []
+            $("setup").hidden = true
+            document.body.dataset.state = "ready"
+            home()
+            if (!list.length || Date.now() - new Date(batch.checked).getTime() > 3600e3) search()
+            break
+          case "partial":
+          case "found":
+            scanning = m.type === "partial"
+            if (m.batch.top.length) batch = m.batch
+            if (!scanning && !$("query").value.trim()) work.batch = batch
+            if (scanning && !library)
+              $("info").textContent = `Đang tìm ${m.step}/${m.total} · ${m.query}`
+            if (m.batch.top.length) {
+              list = m.batch.top
+              showList(m.step === 1)
+            }
+            header()
+            break
+          case "noresults":
+            scanning = false
+            header()
+            if (!m.stopped) {
+              if ($("query").value.trim() || Number($("range").value) !== work.batch?.days) {
+                list = []
+                batch = null
+              } else {
+                batch = work.batch
+                list = batch.top
+              }
+              notify("Không có kết quả công khai phù hợp. Hãy thử một từ khóa khác.")
+            }
+            showList()
+            break
+          case "detail":
+            editor(m.info)
+            break
+          case "progress":
+            loading(m.percent, m.message)
+            break
+          case "done":
+            Object.assign(work, m)
+            finished(m.result)
+            break
+          case "library":
+            showHistory(m.items)
+            break
+          case "folder":
+            work.output = m.output
+            notify("Thư mục xuất · " + m.output)
+            header()
+            if (library) {
+              empty()
+              send("history")
+            }
+            break
+          case "error":
+            if (m.cmd === "init") {
+              error(m.message)
+              break
+            }
+            if (m.cmd === "search") {
+              scanning = false
+              showList()
+            }
+            if (m.cmd === "read") {
+              reading = false
+              empty()
+              showList()
+            }
+            if (m.cmd === "make") {
+              busy = false
+              simple("idle")
+              editor(detail)
+            }
+            notify(m.message)
+            header()
+            break
+        }
+      }
+      $("dismiss").onclick = () => ($("alert").hidden = true)
+      $("topics").onclick = (e) => {
+        let b = e.target.closest("[data-tab]")
+        if (b) {
+          scope = Number(b.dataset.tab)
+          showList(true)
+        }
+      }
+      $("feed").onclick = (e) => {
+        const target = e.target.closest("article")
+        if (!target || busy || reading) return
+        if (library) finished(timeline[target.dataset.item])
+        else pick(list[target.dataset.post].url)
+      }
+      $("feed").onkeydown = (e) => {
+        if (e.key === "Enter" && e.target.matches("article")) e.target.click()
+      }
+      $("finder").onsubmit = (e) => {
+        e.preventDefault()
+        search()
+      }
+      $("refresh").onclick = () => {
+        if (library) send("history")
+        else if (scanning) {
+          send("stop")
+          $("info").textContent = "Đang dừng sau từ khóa hiện tại…"
+        } else search()
+      }
+      $("range").onchange = search
+      $("folder").onclick = () => send("open")
+      $("choose").onclick = () => simple("choose")
+      $("discover").onclick = () => {
+        if (library) home()
+      }
+      $("history").onclick = () => {
+        library = true
+        header()
+        if (detail) empty()
+        fill("feed", "")
+        $("info").textContent = "Đang đọc thư mục…"
+        send("history")
+      }
+      $("create").onclick = make
+      for (const [id, k] of Object.entries({
+        discover: "discover",
+        history: "film",
+        folder: "folder",
+        create: "play",
+      }))
+        $(id).insertAdjacentHTML("afterbegin", icon(k, 18))
+      $("finder").insertAdjacentHTML("afterbegin", icon("glass", 19))
+      fill("go", icon("arrow", 19))
+      fill("aspect", icon("phone") + "9:16 · 1080p")
+      window.chrome.webview.addEventListener("message", (e) => receive(e.data))
+      simple("start")
+    </script>
+  </body>
+</html>

@@ -104,7 +104,7 @@
             e.clientHeight > 0 &&
             getComputedStyle(e).overflow === "hidden"),
       ) ||
-      box.querySelector('video, [data-pressable-container="true"]') ||
+      box.querySelector('[data-pressable-container="true"]') ||
       /(?:…\s*(?:xem thêm|more)|\s\d+\/\d+)\s*$/i.test(content)
     )
       continue
@@ -116,7 +116,8 @@
       (im) => im.closest("a").pathname === "/@" + match[1],
     )
     if (avatar) avatar.setAttribute("data-tvv-avatar", match[2])
-    const attached = [...box.querySelectorAll("img")].some(
+    const video = !!box.querySelector("video")
+    const attached = video || [...box.querySelectorAll("img")].some(
       (im) => im.getBoundingClientRect().width > 100,
     )
     const wrapper = box.closest("[data-virtualized]")
@@ -133,6 +134,7 @@
       text: content,
       counts,
       attached,
+      video,
       topic: topic || null,
       kind: kind === "search" ? "result" : base.contains(tm) ? "post" : "reply",
       group: first || match[2],

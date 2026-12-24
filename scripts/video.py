@@ -3,7 +3,6 @@ from functools import lru_cache
 
 import cv2 as cv
 import numpy as np
-import soundfile as sf
 from common import encode, verify
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -109,55 +108,16 @@ class Post:
 rounded = lru_cache(300)(rounded)
 
 
-def sound(job, timeline, scene, speed, landings):
-    t = timeline
-    a, r = sf.read(job / "clip_mix.wav")
-
-    def fx(t0, f, g, dur=0.23, typ="bell"):
-        nonlocal a
-        ix = round(r * t0)
-        n = min(round(r * dur), len(a) - ix)
-        if n <= 0:
-            return
-        x = np.arange(n) / r
-        ph = 2 * np.pi * f * x
-        if typ == "bell":
-            s = np.sin(ph) + 0.275 * np.sin(ph * 2.001) + 0.153 * np.sin(ph * 3.005)
-            s *= np.exp(-5 * x / dur)
-        else:
-            s = np.sin(ph + 3.0 * (1 - np.exp(-x * 44))) + 0.27 * np.sin(ph * 0.45)
-            s *= np.exp(-7.5 * x / dur)
-        s *= np.minimum(1, x / 0.005) * np.minimum(1, (n / r - x) / 0.012)
-        a[ix : ix + n] += s[:, None] * g
-
-    if scene == "sky":
-        for i in range(1, 1 + round(t["total"] * speed / 0.795)):
-            at = (i - 0.25 - 0.302) * 0.795 / speed
-            if any(
-                e["k"] == "meme" and e["start"] - 0.18 < at < e["end"] + 0.15
-                for e in t["events"]
-            ):
-                continue
-            fx(
-                at,
-                [659.255, 880, 987.77, 1318.5, 1108.73, 987.77, 880, 740][(i - 1) % 8],
-                0.012 if i % 3 else 0.02,
-            )
-            fx(at + 0.19, 94, 0.016, 0.14, "wood")
-    if scene == "room":
-        for i, at in enumerate(landings):
-            at /= speed
-            if at < 0.01:
-                continue
-            fx(at, 193 + i % 3 * 52, 0.031, 0.23, "wood")
-            if i % 3 == 0:
-                fx(at + 0.036, [523.25, 659.26, 783.99, 880][i % 4], 0.013, 0.32)
-    sf.write(job / "sound.wav", a, r)
+def card_top(height, width, reaction=0.0):
+    # Screenshot includes 24 CSS pixels of transparent space at 2x above the card.
+    visible_center = (height + (48 - 2) * width / 828) / 2
+    return round(960 - visible_center - 232 * reaction)
 
 
 class Video:
     def __init__(self, job, scene, tl, measurements, memes, bg, source, rate):
         self.job, self.name, self.fps, self.src = job, scene, rate, source
+        self.cover = cv.imread(str(job / "cover.jpg"))
         self.mv = cv.VideoCapture(str(bg))
         if not self.mv.isOpened():
             raise ValueError("Không mở được nền")
@@ -214,11 +174,11 @@ class Video:
         w = 904 if self.name == "room" else 914
         h = round(page.h * w / 828)
         x = (1080 - w) // 2
-        y = round(
-            (195 if self.name == "room" else 182) + 23 * (1 - enter) - 15 * (1 - leave)
+        reaction = max(
+            [ease((t - e["start"] + 0.22) / 0.22) for e in self.memes if e["i"] == j]
+            or [0.0]
         )
-        if self.name == "eat":
-            y -= 25
+        y = card_top(h, w, reaction) + round(17 * (1 - enter) - 13 * (1 - leave))
         shadow(frame, w, h - 55, x, y + 51, alpha)
         key = (
             j,
@@ -258,6 +218,9 @@ class Video:
             x2 = (1080 - ww) // 2
             shadow(frame, ww, hh, x2, y2, alpha)
             paste(frame, layer(np.dstack((sub, mask))), x2, y2, alpha)
+        if t < 0.39:
+            dissolve = ease((t - 0.25) / 0.14)
+            cv.addWeighted(self.cover, 1 - dissolve, frame, dissolve, 0, frame)
         return frame
 
     def export(self, path):
@@ -314,7 +277,7 @@ class Video:
         try:
             for i in range(self.D):
                 p.stdin.write(self.draw(i).data)
-                if i % 300 == 0:
+                if i % 120 == 0:
                     print(self.name, i, self.D, flush=True)
         finally:
             p.stdin.close()

@@ -1,4 +1,4 @@
-"""Small FFmpeg helpers shared by the compositor and the procedural music layer."""
+"""Small FFmpeg helpers shared by the compositor and the audio mixer."""
 
 import json
 import os

@@ -55,14 +55,19 @@ def number(v):
     )
 
 
-def potential(row, days, now):
+def potential(row, days, now, include_video=False):
     age = (
         now - datetime.fromisoformat(row["time"].replace("Z", "+00:00"))
     ).total_seconds() / 86400
     if age < -0.05 or age > days:
         return 0
     likes, replies, reposts, shares = map(number, row["counts"])
-    if not replies or row["attached"] or not 42 <= len(row["text"]) <= 1700:
+    if (
+        not replies
+        or re.match(r"^(Đang trả lời|Replying to)\s+@", row["text"], re.I)
+        or (row["attached"] and not (include_video and row.get("video")))
+        or not 42 <= len(row["text"]) <= 1700
+    ):
         return 0
     if not re.search("[ăâêôơưđàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹạ-ỹ]", row["text"], re.I):
         return 0
@@ -79,7 +84,12 @@ def launch(pw):
             channel="chrome", headless=True, chromium_sandbox=True
         )
     except BrowserError:
-        return pw.chromium.launch(headless=True, chromium_sandbox=True)
+        try:
+            return pw.chromium.launch(
+                channel="msedge", headless=True, chromium_sandbox=True
+            )
+        except BrowserError:
+            return pw.chromium.launch(headless=True, chromium_sandbox=True)
 
 
 class Reader:
@@ -110,13 +120,19 @@ class Reader:
             )
         p.wait_for_timeout(900)
         data = p.evaluate(JS, kind)
+        # The timestamp can be visible several seconds before the action buttons hydrate.
+        for _ in range(7):
+            if data and len(data) >= (4 if kind == "search" else 2):
+                break
+            p.wait_for_timeout(650)
+            data = p.evaluate(JS, kind)
         if not data:
             raise SourceError(
                 "Chưa xác định được thẻ văn bản công khai, không suy đoán nội dung."
             )
         return data
 
-    def discover(self, queries, days=7):
+    def discover(self, queries, days=7, include_video=False):
         now = datetime.now(timezone.utc)
         ranked = {}
         log = []
@@ -129,7 +145,7 @@ class Reader:
                 continue
             found = 0
             for row in rows:
-                score = potential(row, days, now)
+                score = potential(row, days, now, include_video)
                 if score <= 0:
                     continue
                 found += 1

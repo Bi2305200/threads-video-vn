@@ -34,9 +34,14 @@ def readable(r):
     )
 
 
-def select(data, links, limit=None):
+def select(data, links, limit=None, discussion=False):
     root = data["post"]
-    if not readable(root):
+    if not readable(root) and not (
+        discussion
+        and root.get("video")
+        and len(root["text"]) >= 42
+        and readable(dict(root, attached=False))
+    ):
         raise SourceError(
             "Cần một bài bằng chữ đủ ngữ cảnh, không phụ thuộc ảnh hoặc video."
         )
@@ -179,7 +184,7 @@ def words(text, start, stop):
     return out
 
 
-def audio(job, pages, tone, python, memes):
+def audio(job, pages, tone, python, memes, rate=1.10):
     save(job / "speech.json", pages)
     sp.run(
         [
@@ -206,9 +211,9 @@ def audio(job, pages, tone, python, memes):
 
     for i, page in enumerate(pages):
         add(
-            (0.27 if i == 0 else 0.424)
+            (0.46 if i == 0 else 0.424 / rate)
             if tone == "warm"
-            else (0.2 if i == 0 else 0.297)
+            else (0.42 if i == 0 else 0.297 / rate)
         )
         beg.append(0 if not i else tc - 0.16)
         dst = job / f"voice-{i}.wav"
@@ -216,7 +221,7 @@ def audio(job, pages, tone, python, memes):
             "-i",
             job / page["file"],
             "-af",
-            "highpass=f=74,lowpass=f=14000,loudnorm=I=-17:TP=-2.5:LRA=8,aresample=44100",
+            f"highpass=f=74,lowpass=f=14000,atempo={rate:.4f},loudnorm=I=-17:TP=-2.5:LRA=8,aresample=44100",
             "-ac",
             1,
             dst,
@@ -264,5 +269,5 @@ def audio(job, pages, tone, python, memes):
     tl = dict(total=tc, events=events, beg=beg)
     save(job / "clip.json", tl)
     sf.write(job / "clip_dialogue.wav", np.concatenate(frames), R)
-    score.compose(job, tone)
+    score.mix(job, tone)
     return tl
